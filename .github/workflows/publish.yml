@@ -14,8 +14,8 @@ jobs:
           import concurrent.futures, hashlib, pathlib, subprocess
           names = ['index.html'] + [f'art-{i}.png' if i <= 36 else f'art-{i}.jpeg' for i in range(1, 45)]
           def get(name):
-              url = 'https://career-screening-room.h9hpsx9659.chatgpt.site/' + name
-              raw = subprocess.check_output(['curl','-fsS','--retry','3','--max-time','45',url])
+              url = 'https://career-screening-room.h9hpsx9659.chatgpt.site/' + ('' if name == 'index.html' else name)
+              raw = subprocess.check_output(['curl','-fsSL','--retry','3','--max-time','45',url])
               return raw[:3156565] if name == 'index.html' else raw
           with concurrent.futures.ThreadPoolExecutor(4) as pool:
               data = list(pool.map(get, names))
