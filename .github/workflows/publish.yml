@@ -1,28 +1,29 @@
 name: Publish screening room
-on: workflow_dispatch
+on:
+  workflow_dispatch:
 permissions: {}
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 8
     steps:
-      - name: Import and verify the approved static release
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and stage approved static release
         run: |
-          mkdir public
-          cd public
           python3 - <<'PY'
-          import concurrent.futures, hashlib, pathlib, subprocess
-          names = ['index.html'] + [f'art-{i}.png' if i <= 36 else f'art-{i}.jpeg' for i in range(1, 45)]
-          def get(name):
-              url = 'https://career-screening-room.h9hpsx9659.chatgpt.site/' + ('' if name == 'index.html' else name)
-              raw = subprocess.check_output(['curl','-fsSL','--retry','3','--max-time','45',url])
-              return raw[:3156565] if name == 'index.html' else raw
-          with concurrent.futures.ThreadPoolExecutor(4) as pool:
-              data = list(pool.map(get, names))
-          if hashlib.sha256(b''.join(data)).hexdigest() != 'd4d10f0ab4857d3aeb14e03ae1cfc1652fe99c32158f28d70a6b10783828e449':
+          from pathlib import Path
+          import hashlib
+          files = [Path('index.html'), *Path('.').glob('art-*.png'), *Path('.').glob('art-*.jpeg'), *Path('.').glob('mod-*.js')]
+          data = [(f, f.read_bytes()) for f in sorted(files)]
+          if len(data) != 60 or hashlib.sha256(b''.join(b for _, b in data)).hexdigest() != '15ec5639470b86d51a1137b08d48a302dd2b4b93db2b23703fd8da9988df0d60':
               raise SystemExit('Release differs from approved files')
-          for name, content in zip(names, data):
-              pathlib.Path(name).write_bytes(content)
+          Path('public').mkdir()
+          for f, b in data:
+              (Path('public') / f.name).write_bytes(b)
           PY
       - uses: actions/upload-pages-artifact@v4
         with:
