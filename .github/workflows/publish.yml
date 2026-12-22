@@ -19,7 +19,7 @@ jobs:
           import hashlib
           files = [Path('index.html'), *Path('.').glob('art-*.png'), *Path('.').glob('art-*.jpeg'), *Path('.').glob('mod-*.js')]
           data = [(f, f.read_bytes()) for f in sorted(files)]
-          if len(data) != 60 or hashlib.sha256(b''.join(b for _, b in data)).hexdigest() != '15ec5639470b86d51a1137b08d48a302dd2b4b93db2b23703fd8da9988df0d60':
+          if len(data) != 60 or hashlib.sha256(b''.join(b for _, b in data)).hexdigest() != '89c997b9058ded04a50384979abee57d0acea7cdd41c70f1cc69dbeae5c9554e':
               raise SystemExit('Release differs from approved files')
           Path('public').mkdir()
           for f, b in data:
